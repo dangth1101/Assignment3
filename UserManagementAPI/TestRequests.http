@@ -1,0 +1,80 @@
+### ─── User Management API – Test Requests ──────────────────────────────────
+### Base URL  : https://localhost:5001
+### Valid token: techhive-secret-token-2024
+###
+### Run these in VS Code REST Client, Postman, or curl.
+### ─────────────────────────────────────────────────────────────────────────────
+
+@baseUrl = http://localhost:5000
+@token   = techhive-secret-token-2024
+
+### ── 1. No token → 401 Unauthorized ────────────────────────────────────────
+GET {{baseUrl}}/api/users
+
+### ── 2. Invalid token → 401 Unauthorized ───────────────────────────────────
+GET {{baseUrl}}/api/users
+Authorization: Bearer wrong-token
+
+### ── 3. GET all users (empty list initially) ───────────────────────────────
+GET {{baseUrl}}/api/users
+Authorization: Bearer {{token}}
+
+### ── 4. POST – create a valid user ─────────────────────────────────────────
+POST {{baseUrl}}/api/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Alice Johnson",
+  "email": "alice@techhive.com",
+  "department": "Engineering"
+}
+
+### ── 5. POST – duplicate email → 409 Conflict ──────────────────────────────
+POST {{baseUrl}}/api/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Alice Duplicate",
+  "email": "alice@techhive.com",
+  "department": "HR"
+}
+
+### ── 6. POST – missing required fields → 400 Bad Request ───────────────────
+POST {{baseUrl}}/api/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "not-an-email",
+  "department": ""
+}
+
+### ── 7. GET user by ID 1 ────────────────────────────────────────────────────
+GET {{baseUrl}}/api/users/1
+Authorization: Bearer {{token}}
+
+### ── 8. GET non-existent user → 404 Not Found ──────────────────────────────
+GET {{baseUrl}}/api/users/999
+Authorization: Bearer {{token}}
+
+### ── 9. PUT – update user 1 ────────────────────────────────────────────────
+PUT {{baseUrl}}/api/users/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Alice Johnson",
+  "email": "alice.updated@techhive.com",
+  "department": "Leadership"
+}
+
+### ── 10. DELETE user 1 ──────────────────────────────────────────────────────
+DELETE {{baseUrl}}/api/users/1
+Authorization: Bearer {{token}}
+
+### ── 11. DELETE already-deleted user → 404 ────────────────────────────────
+DELETE {{baseUrl}}/api/users/1
+Authorization: Bearer {{token}}
